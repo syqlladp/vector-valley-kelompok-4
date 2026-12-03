@@ -49,15 +49,15 @@ impl Vec2 {
     /// TUGAS 4 (Bab 3.3): Proyeksikan vektor `u` (`self`) secara ortogonal pada vektor `a`.
     /// Rumus `proj_a(u) = ((u . a) / (a . a)) * a`
     /// Kembalikan `(0, 0)` jika `a . a` kurang dari `1e-12` untuk menghindari pembagian dengan nol.
-    pub fn project_onto(self, _a: Vec2) -> Vec2 {
+    pub fn project_onto(self, a: Vec2) -> Vec2 {
         // todo!("Implementasikan proyeksi ortogonal")
-        let denominator = _a.dot(_a);
+        let denominator = a.dot(a);
 
         if denominator < 1e-12 {
             return Vec2::new(0.0, 0.0);
         }
 
-        let coefficient = self.dot(_a) / denominator;
+        let coefficient = self.dot(a) / denominator;
 
         a.scale(coefficient)
     }
