@@ -36,14 +36,30 @@ impl Vec2 {
 
     /// TUGAS 3 (Bab 3.2): Normalisasi vektor (kembalikan `(0, 0)` jika normanya kurang dari `1e-6`).
     pub fn normalize(self) -> Vec2 {
-        todo!("Implementasikan v / ||v||")
+        // todo!("Implementasikan v / ||v||")
+        let magnitude = self.norm();
+
+        if magnitude < 1e-6 {
+            return Vec2::new(0.0, 0.0);
+        }
+
+        self.scale(1.0 / magnitude)
     }
 
     /// TUGAS 4 (Bab 3.3): Proyeksikan vektor `u` (`self`) secara ortogonal pada vektor `a`.
     /// Rumus `proj_a(u) = ((u . a) / (a . a)) * a`
     /// Kembalikan `(0, 0)` jika `a . a` kurang dari `1e-12` untuk menghindari pembagian dengan nol.
     pub fn project_onto(self, _a: Vec2) -> Vec2 {
-        todo!("Implementasikan proyeksi ortogonal")
+        // todo!("Implementasikan proyeksi ortogonal")
+        let denominator = _a.dot(_a);
+
+        if denominator < 1e-12 {
+            return Vec2::new(0.0, 0.0);
+        }
+
+        let coefficient = self.dot(_a) / denominator;
+
+        a.scale(coefficient)
     }
 
     /// TUGAS 5 (Bab 3.3): Hitung kecepatan luncur dengan mengurangi komponen yang sejajar dengan vektor normal dinding.
