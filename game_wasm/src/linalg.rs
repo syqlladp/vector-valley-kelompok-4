@@ -36,7 +36,14 @@ impl Vec2 {
 
     /// TUGAS 3 (Bab 3.2): Normalisasi vektor (kembalikan `(0, 0)` jika normanya kurang dari `1e-6`).
     pub fn normalize(self) -> Vec2 {
-        todo!("Implementasikan v / ||v||")
+        // todo!("Implementasikan v / ||v||")
+        let magnitude = self.norm();
+
+        if magnitude < 1e-6 {
+            return Vec2::new(0.0, 0.0);
+        }
+
+        self.scale(1.0 / magnitude)
     }
 
     /// TUGAS 4 (Bab 3.3): Proyeksikan vektor `u` (`self`) secara ortogonal pada vektor `a`.
