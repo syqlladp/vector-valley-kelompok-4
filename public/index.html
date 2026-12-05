@@ -72,6 +72,10 @@
     let animId = null;
     let mask = 0;
 
+    let distanceWalked = 0;
+    let lastX = 0;
+    let lastY = 0;
+
     const keys = {
       ArrowUp: 1, KeyW: 1,
       ArrowDown: 2, KeyS: 2,
@@ -140,6 +144,10 @@
         const wasm = await wasmMod.default();
         engine = new wasmMod.GameEngine(data.pos_x, data.pos_y);
         const userId = data.user_id;
+
+        distanceWalked = Number(data.distance_walked) || 0;
+        lastX = engine.get_pos_x();
+        lastY = engine.get_pos_y();
         upassInput.value = '';
         saveMsgEl.textContent = '';
 
@@ -153,6 +161,15 @@
           try {
             engine.set_input(mask);
             engine.update();
+
+            const currentX = engine.get_pos_x();
+            const currentY = engine.get_pos_y();
+
+            distanceWalked += Math.hypot(currentX - lastX, currentY - lastY);
+
+            lastX = currentX;
+            lastY = currentY;
+
             const px = new Uint8ClampedArray(wasm.memory.buffer, engine.get_buffer_ptr(), 240 * 160 * 4);
             ctx.putImageData(new ImageData(px, 240, 160), 0, 0);
             const posText = `(${engine.get_pos_x().toFixed(1)}, ${engine.get_pos_y().toFixed(1)})`;
@@ -190,6 +207,7 @@
           body: JSON.stringify({
             pos_x: engine.get_pos_x(),
             pos_y: engine.get_pos_y(),
+            distance_walked: distanceWalked,
           }),
         });
         if (resp.status === 401) {
