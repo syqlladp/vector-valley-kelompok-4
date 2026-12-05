@@ -40,6 +40,9 @@ pub struct GameEngine {
     player_vel: Vec2,
     trainer_pos: Vec2,
     trainer_dir: Vec2,
+    trainer_start: Vec2,
+    trainer_end: Vec2,
+    trainer_speed: f32,
     spotted: bool,
     input_mask: u8,
 }
@@ -53,7 +56,10 @@ impl GameEngine {
             player_pos: Vec2::new(pos_x, pos_y),
             player_vel: Vec2::new(0.0, 0.0),
             trainer_pos: Vec2::new(176.0, 96.0),
-            trainer_dir: Vec2::new(-1.0, 0.0),
+            trainer_dir: Vec2::new(1.0, 0.0),
+            trainer_start: Vec2::new(176.0, 96.0),
+            trainer_end: Vec2::new(240.0, 96.0),
+            trainer_speed: 1.0,
             spotted: false,
             input_mask: 0,
         };
@@ -116,6 +122,33 @@ impl GameEngine {
             next.y = self.player_pos.y;
         }
         self.player_pos = next;
+
+        // NPC Trainer Patrol
+        let target = if self.trainer_dir.x > 0.0 {
+            self.trainer_end
+        } else {
+            self.trainer_start
+        };
+
+        let direction = target.sub(self.trainer_pos);
+        let distance = direction.norm();
+
+        if distance <= self.trainer_speed {
+            self.trainer_pos = target;
+
+            // Balik arah ketika sampai di tujuan
+            self.trainer_dir = self.trainer_dir.scale(-1.0);
+        } else {
+            // Normalisasi vektor arah gerak
+            let unit_direction = direction.normalize();
+
+            self.trainer_dir = unit_direction;
+
+            // Perbarui posisi Trainer
+            self.trainer_pos = self.trainer_pos.add(
+                unit_direction.scale(self.trainer_speed)
+            );
+        }
 
         self.spotted = trainer_can_see(
             self.trainer_pos,
