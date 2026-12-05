@@ -244,6 +244,17 @@
     const unameInput = document.getElementById('uname');
     const upassInput = document.getElementById('upass');
 
+    // Sprite karakter Applejack
+    const applejack = new Image();
+    applejack.src = './assets/applejack.png';
+    applejack.onload = () => {
+        console.log(
+            "Ukuran sprite:",
+            applejack.naturalWidth,
+            applejack.naturalHeight
+        );
+    };
+
     let engine = null;
     let animId = null;
     let mask = 0;
@@ -347,7 +358,91 @@
             lastY = currentY;
 
             const px = new Uint8ClampedArray(wasm.memory.buffer, engine.get_buffer_ptr(), 240 * 160 * 4);
-            ctx.putImageData(new ImageData(px, 240, 160), 0, 0);
+            ctx.putImageData(new ImageData(px, 240, 160), 0, 0);            
+            if (applejack.complete && applejack.naturalWidth > 0) {
+                // Batas masing-masing karakter pada sprite sheet.
+                // Format: [x kiri, y atas, x kanan, y bawah]
+                const spriteFrames = [
+                    // Depan
+                    [
+                        [322, 20, 529, 333],
+                        [728, 29, 932, 327],
+                        [1123, 33, 1326, 329],
+                        [1516, 33, 1725, 333]
+                    ],
+                    // Kiri
+                    [
+                        [254, 357, 560, 645],
+                        [656, 361, 962, 645],
+                        [1059, 362, 1361, 645],
+                        [1459, 361, 1770, 645]
+                    ],
+                    // Kanan
+                    [
+                        [272, 682, 566, 971],
+                        [677, 685, 990, 971],
+                        [1085, 687, 1394, 971],
+                        [1488, 685, 1798, 971]
+                    ],
+                    // Belakang
+                    [
+                        [321, 1012, 518, 1349],
+                        [720, 1012, 918, 1332],
+                        [1129, 1016, 1326, 1349],
+                        [1526, 1012, 1724, 1338]
+                    ]
+                ];
+
+                // Koordinat disesuaikan dengan ukuran gambar asli.
+                const scaleX = applejack.naturalWidth / 2048;
+                const scaleY = applejack.naturalHeight / 1365;
+
+                // Pilih arah berdasarkan tombol.
+                let direction = 0;
+
+                if (mask & 8) {
+                    direction = 2; // Kanan
+                } else if (mask & 4) {
+                    direction = 1; // Kiri
+                } else if (mask & 1) {
+                    direction = 3; // Belakang
+                } else if (mask & 2) {
+                    direction = 0; // Depan
+                }
+
+                // Animasi hanya saat bergerak.
+                const frame = mask !== 0
+                    ? Math.floor(Date.now() / 150) % 4
+                    : 0;
+
+                const crop = spriteFrames[direction][frame];
+
+                // Sedikit ruang tambahan agar pinggir sprite tidak terpotong.
+                const sx = (crop[0] - 3) * scaleX;
+                const sy = (crop[1] - 3) * scaleY;
+                const sw = (crop[2] - crop[0] + 6) * scaleX;
+                const sh = (crop[3] - crop[1] + 6) * scaleY;
+
+                // Pertahankan rasio asli gambar.
+                const targetHeight = 23;
+                const ratio = targetHeight / sh;
+                const dw = sw * ratio;
+                const dh = targetHeight;
+
+                // Titik pijakan dibuat tetap.
+                const centerX = engine.get_pos_x() + 8;
+                const bottomY = engine.get_pos_y() + 16;
+
+                ctx.imageSmoothingEnabled = false;
+
+                ctx.drawImage(
+                    applejack,
+                    sx, sy, sw, sh,
+                    centerX - dw / 2,
+                    bottomY - dh,
+                    dw, dh
+                );
+            }
             const posText = `(${engine.get_pos_x().toFixed(1)}, ${engine.get_pos_y().toFixed(1)})`;
             statusEl.textContent = `ID pengguna: ${userId} | Posisi: ${posText}`;
             hudEl.style.color = engine.is_spotted() ? '#f7768e' : '#a9b1d6';
