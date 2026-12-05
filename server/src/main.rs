@@ -136,6 +136,23 @@ async fn main() {
     conn.execute_batch(init_sql).expect("Gagal menjalankan migrasi SQLite");
     migrate_passwords(&mut conn).expect("Gagal menjalankan migrasi kata sandi");
 
+    let column_exists: bool = conn
+        .query_row(
+            "SELECT EXISTS(
+                SELECT 1
+                FROM pragma_table_info('player_saves')
+                WHERE name = 'distance_walked'
+            )",
+            [],
+            |row| row.get(0),
+        )
+        .expect("Gagal memeriksa kolom statistik");
+
+    if !column_exists {
+        conn.execute_batch(include_str!("../../migrations/02_add_stats.sql"))
+            .expect("Gagal menjalankan migrasi statistik");
+    }
+
     let state = Arc::new(AppState {
         db: Mutex::new(conn),
         sessions: Mutex::new(HashMap::new()),
