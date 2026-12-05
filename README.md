@@ -179,3 +179,16 @@ v_baru = v_lama + w
 ```
 
 Operasi tersebut membuat pemain mendapatkan dorongan ke arah kanan. Area Wind Zone diberi warna biru agar mudah dikenali. Berdasarkan pengujian, karakter tetap terdorong ke kanan meskipun tombol arah dilepaskan saat berada di area tersebut.
+
+### Opsi 2 - NPC Trainer Patroli
+
+Fitur NPC Trainer Patroli dibuat agar karakter Trainer dapat bergerak secara otomatis bolak-balik di antara dua titik tujuan. Pergerakan ini menggunakan konsep vektor selisih untuk menentukan arah dari posisi Trainer saat ini menuju titik tujuan, kemudian vektor tersebut dinormalisasi menggunakan operasi `normalize()` agar menghasilkan vektor satuan. Vektor satuan tersebut dikalikan dengan nilai kecepatan untuk menentukan perpindahan Trainer pada setiap frame. Ketika Trainer mencapai salah satu titik tujuan, arah geraknya diubah menuju titik lainnya sehingga pola patroli dapat berlangsung secara berulang.
+
+Operasi vektor yang diterapkan adalah:
+
+```text
+d = P_tujuan - P_Trainer
+arah = normalize(d)
+v = arah × kecepatan
+P_baru = P_lama + v × Δt
+```
