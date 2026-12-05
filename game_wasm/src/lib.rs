@@ -250,14 +250,14 @@ impl GameEngine {
             self.draw_rect(tx + 6, ty - 12, 4, 8, [255, 50, 50, 255]);
             self.draw_rect(tx + 6, ty - 2, 4, 2, [255, 50, 50, 255]);
         }
-                // Gambar Player
-        self.draw_rect(
+        // Gambar Player
+        /*self.draw_rect(
             self.player_pos.x as i32 + 2,
             self.player_pos.y as i32 + 2,
             12,
             12,
             [225, 55, 55, 255],
-        );
+        );*/ /*ini dihapus*/
 
         // Visualisasi vektor kecepatan Player
         if self.player_vel.norm() > 0.05 {
