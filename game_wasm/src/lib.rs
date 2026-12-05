@@ -231,10 +231,10 @@ impl GameEngine {
         for ty in 0..10 {
             for tx in 0..15 {
                 let c = match MAP[ty][tx] {
-                    1 => [45, 90, 55, 255],
-                    2 => [165, 225, 250, 255],
-                    3 => [100, 180, 255, 255],
-                    _ => [130, 200, 100, 255],
+                    1 => [115, 145, 100, 255], // Pagar atau pohon hijau
+                    2 => [185, 225, 245, 255], // Lantai es biru pastel
+                    3 => [255, 210, 130, 255], // Wind Zone kuning pastel
+                    _ => [190, 225, 160, 255], // Rumput hijau pastel
                 };
                 self.draw_rect(tx as i32 * 16, ty as i32 * 16, 16, 16, c);
             }
