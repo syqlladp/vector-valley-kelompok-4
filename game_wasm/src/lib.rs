@@ -14,13 +14,13 @@ const BTN_RIGHT: u8 = 1 << 3;
 // 0 = Rumput, 1 = Dinding, 2 = Lantai Es, 3 = Wind Zone
 const MAP: [[u8; 15]; 10] = [
     [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-    [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
-    [1, 0, 0, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1],
-    [1, 0, 0, 2, 2, 2, 2, 2, 0, 0, 1, 1, 0, 0, 1],
-    [1, 0, 0, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1],
-    [1, 0, 0, 0, 0, 3, 3, 3, 0, 0, 0, 0, 0, 0, 1],
-    [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
-    [1, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+    [1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1],
+    [1, 0, 0, 2, 2, 2, 2, 2, 0, 0, 1, 0, 0, 0, 1],
+    [1, 0, 0, 2, 2, 2, 2, 2, 0, 1, 1, 0, 0, 0, 1],
+    [1, 0, 0, 2, 2, 2, 2, 2, 0, 1, 0, 0, 0, 0, 1],
+    [1, 0, 0, 0, 0, 3, 3, 3, 0, 1, 0, 0, 0, 0, 1],
+    [1, 0, 1, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1],
+    [1, 0, 0, 0, 0, 1, 1, 1, 0, 1, 1, 0, 0, 0, 1],
     [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
     [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
 ];
@@ -117,16 +117,27 @@ impl GameEngine {
             self.player_vel = self.player_vel.add(wind);
         }
 
+ 
         let mut next = self.player_pos.add(self.player_vel);
-        if self.hits_wall(next.x, self.player_pos.y) {
+
+        // Collision horizontal: pagar dan pohon
+        if self.hits_wall(next.x, self.player_pos.y)
+            || self.hits_tree(next.x, self.player_pos.y)
+        {
             self.player_vel = self.player_vel.slide_along_wall(Vec2::new(1.0, 0.0));
             next.x = self.player_pos.x;
         }
-        if self.hits_wall(next.x, next.y) {
+
+        // Collision vertikal: pagar dan pohon
+        if self.hits_wall(next.x, next.y)
+            || self.hits_tree(next.x, next.y)
+        {
             self.player_vel = self.player_vel.slide_along_wall(Vec2::new(0.0, 1.0));
             next.y = self.player_pos.y;
         }
+
         self.player_pos = next;
+
 
         // NPC Trainer Patrol
         let target = if self.trainer_dir.x > 0.0 {
@@ -186,6 +197,32 @@ impl GameEngine {
             || self.is_solid(max_x, max_y)
     }
 
+    fn hits_tree(&self, x: f32, y: f32) -> bool {
+        let trees = [
+            (16.0, 48.0),
+            (192.0, 16.0),
+            (16.0, 128.0),
+            (192.0, 128.0),
+        ];
+
+        let player_min_x = x + 2.0;
+        let player_max_x = x + 13.9;
+        let player_min_y = y + 2.0;
+        let player_max_y = y + 13.9;
+
+        trees.iter().any(|(tx, ty)| {
+            let tree_min_x = tx + 1.0;
+            let tree_max_x = tx + 15.0;
+            let tree_min_y = *ty;
+            let tree_max_y = *ty + 16.0;
+
+            player_min_x < tree_max_x
+                && player_max_x > tree_min_x
+                && player_min_y < tree_max_y
+                && player_max_y > tree_min_y
+        })
+    }
+
     fn draw_rect(&mut self, x: i32, y: i32, w: i32, h: i32, rgba: [u8; 4]) {
         for dy in 0..h {
             for dx in 0..w {
@@ -228,17 +265,95 @@ impl GameEngine {
     }
 
     fn render(&mut self) {
+        // 1. Menggambar dasar map
         for ty in 0..10 {
             for tx in 0..15 {
                 let c = match MAP[ty][tx] {
-                    1 => [45, 90, 55, 255],
-                    2 => [165, 225, 250, 255],
-                    3 => [100, 180, 255, 255],
-                    _ => [130, 200, 100, 255],
+                    1 => [115, 145, 100, 255], // Dasar pagar
+                    2 => [185, 225, 245, 255], // Kolam es
+                    3 => [255, 210, 130, 255], // Wind Zone
+                    _ => [190, 225, 160, 255], // Rumput
                 };
+
                 self.draw_rect(tx as i32 * 16, ty as i32 * 16, 16, 16, c);
             }
         }
+
+
+        // 2. Dekorasi pagar kayu Apple Maze
+        for ty in 0..10 {
+            for tx in 0..15 {
+                if MAP[ty][tx] == 1 {
+                    let x = tx as i32 * 16;
+                    let y = ty as i32 * 16;
+
+                    // Bayangan pagar
+                    self.draw_rect(x + 1, y + 3, 15, 11, [85, 65, 48, 255]);
+
+                    // Dua papan kayu horizontal
+                    self.draw_rect(x, y + 4, 16, 3, [120, 78, 48, 255]);
+                    self.draw_rect(x, y + 10, 16, 3, [120, 78, 48, 255]);
+
+                    // Efek cahaya pada papan
+                    self.draw_rect(x, y + 4, 16, 1, [190, 135, 85, 255]);
+                    self.draw_rect(x, y + 10, 16, 1, [190, 135, 85, 255]);
+
+                    // Tiang pagar
+                    self.draw_rect(x + 2, y + 1, 4, 14, [105, 65, 42, 255]);
+                    self.draw_rect(x + 10, y + 1, 4, 14, [105, 65, 42, 255]);
+
+                    // Sisi terang tiang
+                    self.draw_rect(x + 2, y + 1, 1, 13, [210, 155, 100, 255]);
+                    self.draw_rect(x + 10, y + 1, 1, 13, [210, 155, 100, 255]);
+
+                    // Ujung tiang
+                    self.draw_rect(x + 1, y, 6, 2, [150, 100, 65, 255]);
+                    self.draw_rect(x + 9, y, 6, 2, [150, 100, 65, 255]);
+                }
+            }
+        }
+
+        // 3. Dekorasi bunga
+        let flowers: [(i32, i32); 5] = [
+            (144, 32),
+            (192, 48),
+            (128, 80),
+            (192, 112),
+            (80, 128),
+        ];
+
+        for (x, y) in flowers {
+            self.draw_rect(x, y + 2, 3, 3, [255, 150, 180, 255]);
+            self.draw_rect(x + 4, y + 2, 3, 3, [255, 150, 180, 255]);
+            self.draw_rect(x + 2, y, 3, 3, [255, 190, 210, 255]);
+            self.draw_rect(x + 2, y + 4, 3, 3, [255, 190, 210, 255]);
+            self.draw_rect(x + 3, y + 3, 3, 3, [255, 220, 90, 255]);
+        }
+
+        // 4. Pohon apel di area rumput
+        let apple_trees: [(i32, i32); 4] = [
+            (16, 48),
+            (192, 16),
+            (16, 128),
+            (192, 128),
+        ];
+
+        for (x, y) in apple_trees {
+            // Batang pohon
+            self.draw_rect(x + 5, y + 7, 6, 9, [130, 85, 55, 255]);
+
+            // Daun pohon
+            self.draw_rect(x + 1, y + 2, 14, 8, [75, 150, 85, 255]);
+            self.draw_rect(x + 3, y, 10, 12, [95, 175, 95, 255]);
+
+            // Buah apel
+            self.draw_rect(x + 3, y + 4, 3, 3, [225, 55, 65, 255]);
+            self.draw_rect(x + 10, y + 6, 3, 3, [225, 55, 65, 255]);
+
+            // Kilau apel
+            self.draw_rect(x + 4, y + 4, 1, 1, [255, 220, 150, 255]);
+        }
+
         let (tx, ty) = (self.trainer_pos.x as i32, self.trainer_pos.y as i32);
         self.draw_rect(tx + 2, ty + 2, 12, 12, [40, 80, 220, 255]);
         // Indikator arah hadap Trainer
