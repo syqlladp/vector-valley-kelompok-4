@@ -168,3 +168,14 @@ Unggah hasil pekerjaanmu pada penugasan di **Microsoft Teams** dengan menyertaka
 2. **Berkas `server/game.db`** hasil pengujianmu sendiri di dalam paket pengumpulan (berisi minimal satu akun dengan nama atau NIM-mu, serta kolom baru hasil migrasi SQLite). *(Catatan: apabila kamu juga meng-commit ke Git pribadi, file `.db` ada di `.gitignore`, sehingga perlu ditambahkan eksplisit dengan `git add -f server/game.db`.)*
 3. **Penjelasan singkat (3-5 kalimat)** di bagian bawah `README.md` (dan pada Isian 5.1 di Jobsheet) mengenai **modifikasi vektor** yang kamu buat.
 4. **Berkas [`docs/JOBSHEET_BAB3_VECTOR_VALLEY.docx`](docs/JOBSHEET_BAB3_VECTOR_VALLEY.docx)** yang telah diisi lengkap (potongan kode, tangkapan layar yang menunjukkan terminal, peramban, dan isi `game.db`, serta jawaban analisis).
+
+
+### Opsi 1 – Wind Zone
+
+Fitur Wind Zone ditambahkan dengan memberikan tile bernilai `3` pada area tertentu di peta permainan. Ketika pemain memasuki area tersebut, sistem menambahkan vektor angin `Vec2::new(0.5, 0.0)` ke kecepatan pemain (`player_vel`). Operasi vektor yang diterapkan adalah:
+
+```text
+v_baru = v_lama + w
+```
+
+Operasi tersebut membuat pemain mendapatkan dorongan ke arah kanan. Area Wind Zone diberi warna biru agar mudah dikenali. Berdasarkan pengujian, karakter tetap terdorong ke kanan meskipun tombol arah dilepaskan saat berada di area tersebut.
