@@ -3,36 +3,212 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Starter Kit - Vector Valley</title>
+  <title>Applejack: The Apple Maze</title>
   <style>
     * { box-sizing: border-box; user-select: none; }
     input { user-select: text; }
-    body { margin: 0; background: #1a1b26; color: #fff; font-family: monospace; display: flex; flex-direction: column; height: 100dvh; overflow: hidden; touch-action: none; }
-    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 12px; background: #24283b; font-size: 12px; }
+    body {
+      margin: 0;
+      background: #F8F1E5;
+      color: #704522; 
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 18px;
+      background: #8b4a24;
+      color: #fff5df;
+      border-bottom: 3px solid #d99a42;
+      font-size: 13px;
+    }
     .topbar-right { display: flex; align-items: center; gap: 8px; }
-    #btn-save { padding: 6px 10px; border-radius: 4px; border: none; background: #7aa2f7; color: #1a1b26; font-weight: bold; cursor: pointer; }
+    #btn-save {
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid #d7a65e;
+      background: #e9b96e;
+      color: #704522;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    #btn-save:hover {
+      background: #dfaa58;
+      transform: translateY(-1px);
+    }
     #btn-save:disabled { opacity: 0.5; cursor: not-allowed; }
     .screen { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 8px; min-height: 0; }
+    .screen {
+      background: #F8F1E5;
+    }
     canvas { width: 100%; max-width: 720px; max-height: 100%; aspect-ratio: 3/2; image-rendering: pixelated; border: 4px solid #414868; border-radius: 8px; background: #11131c; }
-    .controls { display: none; height: 34dvh; padding: 12px 24px; justify-content: space-between; align-items: center; background: #24283b; }
+    .controls {
+      display: none;
+      height: 34dvh;
+      padding: 12px 24px;
+      justify-content: space-between;
+      align-items: center;
+      background: #8b4a24;
+    }
     @media (pointer: coarse) { .controls { display: flex; } }
     .dpad { display: grid; grid-template-columns: repeat(3, 48px); grid-template-rows: repeat(3, 48px); gap: 4px; }
     .btn { background: #414868; border: none; border-radius: 8px; color: #fff; font-size: 18px; touch-action: none; }
     .btn:active { background: #7aa2f7; color: #1a1b26; }
-    #login-box { position: fixed; inset: 0; background: #1a1b26; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 10px; z-index: 10; padding: 16px; }
-    #login-form { display: flex; flex-direction: column; gap: 10px; align-items: center; }
-    #login-form input, #login-form button { width: 240px; padding: 9px; border-radius: 4px; border: none; font-family: monospace; }
-    #login-error { color: #f7768e; font-size: 12px; max-width: 280px; text-align: center; min-height: 16px; }
+    #login-box {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 15% 15%, #fff8e8 0, transparent 30%),
+        radial-gradient(circle at 85% 85%, #e8b765 0, transparent 35%),
+        linear-gradient(135deg, #f9e8bd, #f5c66e);
+      color: #713d20;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      z-index: 10;
+      padding: 16px;
+    }
+    #login-box h2 {
+      font-size: 30px;
+      letter-spacing: 1px;
+      margin: 0;
+      color: #85451f;
+      text-shadow: 1px 2px 0 #f8d995;
+    }
+
+    #login-box > p {
+      color: #9b6334;
+      font-size: 14px;
+    }
+    #login-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: center;
+      background: rgba(255, 250, 235, 0.92);
+      padding: 28px;
+      border: 2px solid #e7b45e;
+      border-radius: 22px;
+      box-shadow: 0 12px 30px rgba(111, 63, 25, 0.15);
+    }
+
+    #login-form input {
+      width: 260px;
+      padding: 13px 15px;
+      border-radius: 12px;
+      border: 1.5px solid #e4bd7b;
+      background: #fffdf7;
+      color: #713d20;
+      font-family: monospace;
+      outline: none;
+    }
+
+    #login-form input:focus {
+      border-color: #d97835;
+      box-shadow: 0 0 0 3px rgba(217, 120, 53, 0.15);
+    }
+
+    #btn-go {
+      width: 260px;
+      padding: 13px;
+      border-radius: 12px;
+      border: none;
+      background: #c96832 !important;
+      color: #fff8e8 !important;
+      font-weight: bold;
+      font-family: monospace;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    #btn-go:hover {
+      background: #a94e25 !important;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 12px rgba(169, 78, 37, 0.2);
+    }
+    #login-error {
+      color: #b64232;
+      font-size: 12px;
+      max-width: 280px;
+      text-align: center;
+      min-height: 16px;
+    }
+    /* Pastel Apple Maze - Canvas */
+    canvas {
+      border: 5px solid #e8c98a;
+      border-radius: 18px;
+      background: #f8edcf;
+      box-shadow:
+        0 8px 0 #c49a60,
+        0 14px 28px rgba(79, 48, 24, 0.18);
+    }
+
+    /* Pastel HUD */
+    #hud {
+      display: inline-block;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: #fff4dc;
+      border: 1px solid #e8c98a;
+      color: #87552f !important;
+      box-shadow: 0 4px 10px rgba(79, 48, 24, 0.08);
+      line-height: 1.6;
+      max-width: 90%;
+    }
+
+    /* HUD warning saat terdeteksi */
+    #hud[style*="#f7768e"] {
+      background: #ffe5df;
+      border-color: #e99a8b;
+      color: #a7463b !important;
+    }
+
     #save-msg { color: #9ece6a; font-size: 12px; }
+    
+    .brand {
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    .brand h2 {
+      font-family: Georgia, serif;
+      font-size: 38px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      line-height: 1.2;
+      margin: 0;
+      color: #85451f;
+      text-shadow: 1px 2px 0 #f8d995;
+    }
+
+    .brand p {
+      font-family: Georgia, serif;
+      font-size: 15px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin: 8px 0 0;
+      color: #a16b3c;
+    }
+        
   </style>
 </head>
 <body>
   <div id="login-box">
-    <h3>Vector Valley (SQLite Starter)</h3>
+    <div class="brand">
+      <h2>🍎 Applejack</h2>
+      <p>The Apple Maze</p>
+    </div>
     <form id="login-form">
       <input id="uname" placeholder="Nama pengguna / NIM" autocomplete="username" required />
       <input id="upass" type="password" placeholder="Kata sandi akun uji" autocomplete="current-password" required />
-      <button id="btn-go" type="submit" style="background:#7aa2f7;color:#1a1b26;font-weight:bold;cursor:pointer;">Login dan Muat Progres</button>
+      <button id="btn-go" type="submit" style="background:#d96b35;color:#fff;font-weight:bold;cursor:pointer;border:none;border-radius:10px;padding:12px;">
+        🍎 Enter the Apple Maze
+      </button>
     </form>
     <p id="login-error"></p>
   </div>
