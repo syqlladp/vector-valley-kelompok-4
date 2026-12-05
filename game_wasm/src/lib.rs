@@ -165,6 +165,35 @@ impl GameEngine {
         }
     }
 
+    fn draw_line(&mut self, x0: i32, y0: i32, x1: i32, y1: i32, color: [u8; 4]) {
+        let dx = (x1 - x0).abs();
+        let dy = -(y1 - y0).abs();
+        let sx = if x0 < x1 { 1 } else { -1 };
+        let sy = if y0 < y1 { 1 } else { -1 };
+        let mut err = dx + dy;
+        let (mut x, mut y) = (x0, y0);
+
+        loop {
+            self.draw_rect(x, y, 2, 2, color);
+
+            if x == x1 && y == y1 {
+                break;
+            }
+
+            let e2 = 2 * err;
+
+            if e2 >= dy {
+                err += dy;
+                x += sx;
+            }
+
+            if e2 <= dx {
+                err += dx;
+                y += sy;
+            }
+        }
+    }
+
     fn render(&mut self) {
         for ty in 0..10 {
             for tx in 0..15 {
@@ -188,6 +217,7 @@ impl GameEngine {
             self.draw_rect(tx + 6, ty - 12, 4, 8, [255, 50, 50, 255]);
             self.draw_rect(tx + 6, ty - 2, 4, 2, [255, 50, 50, 255]);
         }
+                // Gambar Player
         self.draw_rect(
             self.player_pos.x as i32 + 2,
             self.player_pos.y as i32 + 2,
@@ -195,5 +225,15 @@ impl GameEngine {
             12,
             [225, 55, 55, 255],
         );
+
+        // Visualisasi vektor kecepatan Player
+        if self.player_vel.norm() > 0.05 {
+            let x0 = self.player_pos.x as i32 + 8;
+            let y0 = self.player_pos.y as i32 + 8;
+            let x1 = x0 + (self.player_vel.x * 12.0) as i32;
+            let y1 = y0 + (self.player_vel.y * 12.0) as i32;
+
+            self.draw_line(x0, y0, x1, y1, [255, 235, 120, 255]);
+        }
     }
 }
