@@ -23,8 +23,67 @@ pub fn advance<const N: usize>(
 /// Find a stationary distribution of a two-state chain by power iteration.
 /// A chain with two absorbing states keeps the uniform starting distribution.
 pub fn stationary(transition: Transition) -> Distribution {
-    let _ = transition;
-    todo!("Implement power iteration for the stationary distribution")
+    // todo!("Implement power iteration for the stationary distribution")
+    // Distribusi awal uniform.
+    let mut distribution = [0.5, 0.5];
+
+    // Lazy transition untuk menangani rantai periodik.
+    let mut power = [
+        [
+            (1.0 + transition[0][0]) / 2.0,
+            transition[0][1] / 2.0,
+        ],
+        [
+            transition[1][0] / 2.0,
+            (1.0 + transition[1][1]) / 2.0,
+        ],
+    ];
+
+    let tolerance = 1e-14;
+    let max_iterations = 64;
+
+    // Power iteration dengan repeated squaring.
+    for _ in 0..max_iterations {
+        let next = advance(distribution, power);
+
+        let difference = (next[0] - distribution[0])
+            .abs()
+            .max((next[1] - distribution[1]).abs());
+
+        if difference < tolerance {
+            return next;
+        }
+
+        distribution = next;
+
+        // Kuadratkan matriks transisi.
+        let mut squared = [[0.0; 2]; 2];
+
+        for destination in 0..2 {
+            for source in 0..2 {
+                for middle in 0..2 {
+                    squared[destination][source] +=
+                        power[destination][middle]
+                        * power[middle][source];
+                }
+            }
+        }
+
+        // Normalisasi setiap kolom agar jumlahnya tetap satu.
+        for source in 0..2 {
+            let column_sum =
+                squared[0][source] + squared[1][source];
+
+            if column_sum > 0.0 {
+                squared[0][source] /= column_sum;
+                squared[1][source] /= column_sum;
+            }
+        }
+
+        power = squared;
+    }
+
+    distribution
 }
 
 /// Sample a state and return the updated RNG seed along with the state index.
