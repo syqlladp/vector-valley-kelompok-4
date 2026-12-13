@@ -4,14 +4,24 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Applejack: The Apple Maze</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; user-select: none; }
     input { user-select: text; }
     body {
       margin: 0;
-      background: #F8F1E5;
-      color: #704522; 
+      min-height: 100vh;
+      background: 
+       linear-gradient(
+          135deg,
+          #d9f3c9 0%,
+          #edf7df 35%,
+          #f7f4e9 70%,
+          #f3e9df 100%
+        );
+      color: #704522;
     }
+    
     .topbar {
       display: flex;
       justify-content: space-between;
@@ -40,9 +50,16 @@
       transform: translateY(-1px);
     }
     #btn-save:disabled { opacity: 0.5; cursor: not-allowed; }
-    .screen { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 8px; min-height: 0; }
     .screen {
-      background: #F8F1E5;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 8px;
+      min-height: 0;
+      box-sizing: border-box;
+      background: transparent;
     }
     canvas { width: 100%; max-width: 720px; max-height: 100%; aspect-ratio: 3/2; image-rendering: pixelated; border: 4px solid #414868; border-radius: 8px; background: #11131c; }
     .controls {
@@ -60,10 +77,34 @@
     #login-box {
       position: fixed;
       inset: 0;
-      background:
-        radial-gradient(circle at 15% 15%, #fff8e8 0, transparent 30%),
-        radial-gradient(circle at 85% 85%, #e8b765 0, transparent 35%),
-        linear-gradient(135deg, #f9e8bd, #f5c66e);
+
+      background-color: #c8f58b;
+      background-image:
+        radial-gradient(circle, rgba(78, 125, 43, 0.22) 1.5px, transparent 2px),
+        url('./assets/apple-bg.png'),
+        linear-gradient(
+          135deg,
+          #e4ffc0 0%,
+          #d2f99d 25%,
+          #b9ed78 55%,
+          #d9fba7 100%
+        );
+
+      background-size:
+        12px 12px,
+        95px 95px,
+        100% 100%;
+
+      background-position:
+        0 0,
+        center,
+        center;
+
+      background-repeat:
+        repeat,
+        repeat,
+        no-repeat;
+
       color: #713d20;
       display: flex;
       flex-direction: column;
@@ -72,6 +113,7 @@
       gap: 12px;
       z-index: 10;
       padding: 16px;
+      overflow-y: auto;
     }
     #login-box h2 {
       font-size: 30px;
@@ -170,29 +212,169 @@
 
     #save-msg { color: #9ece6a; font-size: 12px; }
     
-    .brand {
-      text-align: center;
+    #login-box .brand {
+      position: relative;
+      padding-top: 42px;
       margin-bottom: 8px;
+      text-align: center;
     }
 
-    .brand h2 {
-      font-family: Georgia, serif;
-      font-size: 38px;
-      font-weight: 700;
-      letter-spacing: 0.5px;
-      line-height: 1.2;
+    #login-box .hero {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    #login-box .portrait {
+      width: clamp(110px, 28vw, 170px);
+      height: auto;
+      image-rendering: pixelated;
+      filter: drop-shadow(4px 5px 0 rgba(65, 45, 20, .25));
+    }
+
+    #login-box .logo {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      font-family: "Press Start 2P", monospace;
+      text-align: center;
+    }
+
+    #login-box .logo h1 {
       margin: 0;
-      color: #85451f;
-      text-shadow: 1px 2px 0 #f8d995;
+      font-weight: 400;
     }
 
-    .brand p {
-      font-family: Georgia, serif;
-      font-size: 15px;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      margin: 8px 0 0;
-      color: #a16b3c;
+    #login-box .word {
+      display: block;
+      font-family: "Press Start 2P", monospace;
+      font-size: clamp(24px, 6vw, 42px);
+      font-weight: 400;
+      line-height: 1.4;
+      letter-spacing: -2px;
+      color: #ef3737;
+      -webkit-text-stroke: 12px #35150d;
+      paint-order: stroke fill;
+      text-shadow:
+        1px 1px 0 #35150d,
+        -1px -1px 0 #35150d;
+    }
+
+    #login-box .word.j {
+      color: #ffd447;
+    }
+
+    #login-box .plank {
+      font-size: clamp(8px, 2vw, 10px);
+      color: #fff0b7;
+      letter-spacing: 1px;
+      padding: 10px 12px;
+      background: linear-gradient(#b8632f, #97481f);
+      border: 3px solid #542018;
+      box-shadow: inset 0 2px 0 #d98a4e, 0 4px 0 #542018;
+    }
+
+    #login-box .apple {
+      position: absolute;
+      height: auto;
+      image-rendering: pixelated;
+      opacity: 0.72;
+      filter: drop-shadow(0 2px 2px rgba(80, 90, 35, 0.12));
+    }
+
+    #login-box .a1 {
+      top: 5px;
+      left: 5%;
+      width: 34px;
+      transform: rotate(-12deg);
+    }
+
+    #login-box .a2 {
+      top: 12px;
+      right: 7%;
+      width: 29px;
+      transform: rotate(12deg);
+    }
+
+    #login-box .a3 {
+      top: -8px;
+      left: 50%;
+      width: 24px;
+      transform: translateX(-50%) rotate(5deg);
+    }
+    @media (max-width: 440px) {
+      #login-box .hero {
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      #login-box .portrait {
+        width: 105px;
+      }
+
+      #login-form {
+        padding: 20px;
+      }
+    }
+    
+    .floating-apples {
+      position: absolute;
+      width: 100%;
+      height: 260px;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .floating-apples img {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      animation: apple-float 3s ease-in-out infinite;
+    }
+
+    /* Apel di sisi kiri logo */
+    .floating-apples img:nth-child(1) {
+      top: 45px;
+      left: -13%;
+    }
+
+    /* Apel di sisi kanan judul */
+    .floating-apples img:nth-child(2) {
+      top: 40px;
+      right: -12%;
+    }
+
+    /* Apel kiri bawah karakter */
+    .floating-apples img:nth-child(3) {
+      top: 145px;
+      left: -25%;
+    }
+
+    /* Apel kanan bawah judul */
+    .floating-apples img:nth-child(4) {
+      top: 160px;
+      right: -25%;
+    }
+
+    /* Apel atas tengah */
+    .floating-apples img:nth-child(5) {
+      top: 5px;
+      left: 48%;
+    }
+
+    @keyframes apple-float {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-8px);
+      }
     }
         
   </style>
@@ -200,8 +382,27 @@
 <body>
   <div id="login-box">
     <div class="brand">
-      <h2>🍎 Applejack</h2>
-      <p>The Apple Maze</p>
+
+      <div class="hero">
+        <img class="portrait" src="./assets/applejack-logo.png" alt="Applejack">
+
+        <div class="floating-apples" aria-hidden="true">
+          <img src="./assets/apple-red.png" alt="">
+          <img src="./assets/apple-red.png" alt="">
+          <img src="./assets/apple-red.png" alt="">
+          <img src="./assets/apple-red.png" alt="">
+          <img src="./assets/apple-red.png" alt="">
+        </div>
+
+        <div class="logo">
+          <h1 aria-label="Applejack">
+            <span class="word">APPLE</span>
+            <span class="word j">JACK</span>
+          </h1>
+
+          <div class="plank">THE APPLE MAZE</div>
+        </div>
+      </div>
     </div>
     <form id="login-form">
       <input id="uname" placeholder="Nama pengguna / NIM" autocomplete="username" required />
@@ -448,7 +649,7 @@
             hudEl.style.color = engine.is_spotted() ? '#f7768e' : '#a9b1d6';
             hudEl.textContent = engine.is_spotted()
               ? '⚠️ TERDETEKSI OLEH TRAINER! (Bab 3.2, hasil kali titik)'
-              : 'Gerak: WASD atau tombol panah | Lantai es: inersia | Dinding: proyeksi (Bab 3.3)';
+              : '🎮 Gerak: WASD/tombol panah | 🧊 Lantai es: inersia | 🪵 Pagar: proyeksi';
             animId = requestAnimationFrame(loop);
           } catch (err) {
             hudEl.style.color = '#f7768e';
