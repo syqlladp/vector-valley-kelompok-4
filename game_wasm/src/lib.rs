@@ -96,6 +96,14 @@ impl GameEngine {
         self.player_pos.y
     }
 
+    pub fn get_trainer_x(&self) -> f32 {
+        self.trainer_pos.x
+    }
+
+    pub fn get_trainer_y(&self) -> f32 {
+        self.trainer_pos.y
+    }
+
     pub fn update(&mut self) {
         let mut input = Vec2::new(0.0, 0.0);
         if self.input_mask & BTN_UP != 0 {
@@ -181,6 +189,15 @@ impl GameEngine {
             60.0,
         );
         self.render();
+    }
+
+    // Getter arah Trainer
+    pub fn get_trainer_dir_x(&self) -> f32 {
+        self.trainer_dir.x
+    }
+
+    pub fn get_trainer_dir_y(&self) -> f32 {
+        self.trainer_dir.y
     }
 
     fn tile_at(&self, px: f32, py: f32) -> u8 {
@@ -348,7 +365,8 @@ impl GameEngine {
         }
 
         let (tx, ty) = (self.trainer_pos.x as i32, self.trainer_pos.y as i32);
-        self.draw_rect(tx + 2, ty + 2, 12, 12, [40, 80, 220, 255]);
+        // Gambar NPC Queen Chrysalis dilakukan melalui JavaScript
+
         // Indikator arah hadap Trainer
         let face_x = tx + 7 + (self.trainer_dir.x * 4.0) as i32;
         let face_y = ty + 7 + (self.trainer_dir.y * 4.0) as i32;
@@ -358,14 +376,14 @@ impl GameEngine {
             self.draw_rect(tx + 6, ty - 12, 4, 8, [255, 50, 50, 255]);
             self.draw_rect(tx + 6, ty - 2, 4, 2, [255, 50, 50, 255]);
         }
-                // Gambar Player
-        self.draw_rect(
+        // Gambar Player
+        /*self.draw_rect(
             self.player_pos.x as i32 + 2,
             self.player_pos.y as i32 + 2,
             12,
             12,
             [225, 55, 55, 255],
-        );
+        );*/ /*ini dihapus*/
 
         // Visualisasi vektor kecepatan Player
         if self.player_vel.norm() > 0.05 {
