@@ -4,25 +4,29 @@ use linalg::{trainer_can_see, Vec2};
 use serde::{Deserialize, Serialize};
 use wasm_bindgen::prelude::*;
 
-const WIDTH: usize = 240;
-const HEIGHT: usize = 160;
+const WIDTH: usize = 320;
+const HEIGHT: usize = 224;
 const BTN_UP: u8 = 1 << 0;
 const BTN_DOWN: u8 = 1 << 1;
 const BTN_LEFT: u8 = 1 << 2;
 const BTN_RIGHT: u8 = 1 << 3;
 
-// 0 = Rumput, 1 = Dinding, 2 = Lantai Es, 3 = Wind Zone
-const MAP: [[u8; 15]; 10] = [
-    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-    [1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1],
-    [1, 0, 0, 2, 2, 2, 2, 2, 0, 0, 1, 0, 0, 0, 1],
-    [1, 0, 0, 2, 2, 2, 2, 2, 0, 1, 1, 0, 0, 0, 1],
-    [1, 0, 0, 2, 2, 2, 2, 2, 0, 1, 0, 0, 0, 0, 1],
-    [1, 0, 0, 0, 0, 3, 3, 3, 0, 1, 0, 0, 0, 0, 1],
-    [1, 0, 1, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1],
-    [1, 0, 0, 0, 0, 1, 1, 1, 0, 1, 1, 0, 0, 0, 1],
-    [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
-    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+// 0 = Rumput, 1 = Pagar, 2 = Lantai Es, 3 = Wind Zone, 4 = Pohon Apel, 5 = Bunga
+const MAP: [[u8; 20]; 14] = [
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+    [1, 0, 0, 5, 0, 0, 1, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 5, 0, 1],
+    [1, 0, 1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 0, 1],
+    [1, 0, 1, 4, 5, 0, 0, 0, 1, 2, 2, 2, 0, 0, 1, 0, 5, 0, 0, 1],
+    [1, 0, 1, 0, 1, 1, 1, 1, 1, 2, 2, 2, 1, 0, 1, 0, 1, 1, 0, 1],
+    [1, 0, 0, 0, 1, 3, 3, 3, 1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 1],
+    [1, 1, 1, 0, 1, 3, 3, 3, 1, 0, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1],
+    [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+    [1, 0, 1, 1, 1, 1, 1, 0, 1, 1, 1, 5, 0, 1, 1, 1, 3, 1, 0, 1],
+    [1, 0, 1, 2, 2, 2, 1, 0, 1, 0, 0, 0, 0, 1, 4, 1, 3, 1, 0, 1],
+    [1, 0, 1, 2, 2, 2, 0, 0, 1, 0, 5, 1, 0, 0, 0, 1, 3, 1, 0, 1],
+    [1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 0, 1, 3, 1, 0, 1],
+    [1, 4, 0, 0, 5, 0, 0, 0, 0, 0, 0, 0, 5, 4, 0, 0, 0, 0, 5, 1],
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
 ];
 
 #[allow(dead_code)]
@@ -55,14 +59,19 @@ impl GameEngine {
             buffer: vec![0; WIDTH * HEIGHT * 4],
             player_pos: Vec2::new(pos_x, pos_y),
             player_vel: Vec2::new(0.0, 0.0),
-            trainer_pos: Vec2::new(176.0, 96.0),
+            trainer_pos: Vec2::new(96.0, 112.0),
             trainer_dir: Vec2::new(1.0, 0.0),
-            trainer_start: Vec2::new(176.0, 96.0),
-            trainer_end: Vec2::new(240.0, 96.0),
+            trainer_start: Vec2::new(96.0, 112.0),
+            trainer_end: Vec2::new(224.0, 112.0),
             trainer_speed: 1.0,
             spotted: false,
             input_mask: 0,
         };
+
+        if engine.hits_wall(pos_x, pos_y){
+            engine.player_pos = Vec2::new(32.0, 16.0);
+        }
+
         engine.render();
         engine
     }
@@ -122,7 +131,6 @@ impl GameEngine {
 
         // Collision horizontal: pagar dan pohon
         if self.hits_wall(next.x, self.player_pos.y)
-            || self.hits_tree(next.x, self.player_pos.y)
         {
             self.player_vel = self.player_vel.slide_along_wall(Vec2::new(1.0, 0.0));
             next.x = self.player_pos.x;
@@ -130,7 +138,6 @@ impl GameEngine {
 
         // Collision vertikal: pagar dan pohon
         if self.hits_wall(next.x, next.y)
-            || self.hits_tree(next.x, next.y)
         {
             self.player_vel = self.player_vel.slide_along_wall(Vec2::new(0.0, 1.0));
             next.y = self.player_pos.y;
@@ -177,13 +184,14 @@ impl GameEngine {
     }
 
     fn tile_at(&self, px: f32, py: f32) -> u8 {
-        let tx = (px.floor() as i32).div_euclid(16).clamp(0, 14) as usize;
-        let ty = (py.floor() as i32).div_euclid(16).clamp(0, 9) as usize;
+        let tx: usize = (px.floor() as i32).div_euclid(16).clamp(0, 19) as usize;
+        let ty: usize = (py.floor() as i32).div_euclid(16).clamp(0, 13) as usize;
         MAP[ty][tx]
     }
 
     fn is_solid(&self, px: f32, py: f32) -> bool {
-        self.tile_at(px, py) == 1
+        let tile = self.tile_at(px, py);
+        tile == 1 || tile == 4
     }
 
     fn hits_wall(&self, x: f32, y: f32) -> bool {
@@ -197,32 +205,6 @@ impl GameEngine {
             || self.is_solid(max_x, max_y)
     }
 
-    fn hits_tree(&self, x: f32, y: f32) -> bool {
-        let trees = [
-            (16.0, 48.0),
-            (192.0, 16.0),
-            (16.0, 128.0),
-            (192.0, 128.0),
-        ];
-
-        let player_min_x = x + 2.0;
-        let player_max_x = x + 13.9;
-        let player_min_y = y + 2.0;
-        let player_max_y = y + 13.9;
-
-        trees.iter().any(|(tx, ty)| {
-            let tree_min_x = tx + 1.0;
-            let tree_max_x = tx + 15.0;
-            let tree_min_y = *ty;
-            let tree_max_y = *ty + 16.0;
-
-            player_min_x < tree_max_x
-                && player_max_x > tree_min_x
-                && player_min_y < tree_max_y
-                && player_max_y > tree_min_y
-        })
-    }
-
     fn draw_rect(&mut self, x: i32, y: i32, w: i32, h: i32, rgba: [u8; 4]) {
         for dy in 0..h {
             for dx in 0..w {
@@ -234,6 +216,86 @@ impl GameEngine {
             }
         }
     }
+
+    fn draw_grass(&mut self, x: i32, y: i32) {
+        self.draw_rect(x, y, 16, 16, [190, 225, 160, 255]);
+        self.draw_rect(x + 3, y + 4, 1, 2, [150, 195, 120, 255]);
+        self.draw_rect(x + 11, y + 11, 1, 2, [150, 195, 120, 255]);
+    }
+    
+    fn draw_fence(&mut self, tx: usize, ty: usize) {
+        let (x, y) = (tx as i32 * 16, ty as i32 * 16);
+        let wood = [176, 118, 66, 255];
+        let dark = [112, 70, 40, 255];
+        let light = [222, 170, 105, 255];
+        self.draw_grass(x, y);
+
+        let left = tx > 0 && MAP[ty][tx - 1] == 1;
+        let right = tx < 19 && MAP[ty][tx + 1] == 1;
+        let up = ty > 0 && MAP[ty - 1][tx] == 1;
+        let down = ty < 13 && MAP[ty + 1][tx] == 1;
+        for ry in [5, 10] {
+            if left {
+                self.draw_rect(x, y + ry, 8, 3, wood);
+            }
+            if right {
+                self.draw_rect(x + 8, y + ry, 8, 3, wood);
+            }
+        }
+        if up {
+            self.draw_rect(x + 6, y, 4, 8, wood);
+        }
+        if down {
+            self.draw_rect(x + 6, y + 8, 4, 8, wood);
+        }
+
+        // Tiang pagar
+        self.draw_rect(x + 5, y + 2, 6, 13, dark);
+        self.draw_rect(x + 6, y + 3, 4, 11, wood);
+        self.draw_rect(x + 6, y + 2, 4, 2, light);
+    }
+
+    fn draw_ice(&mut self, x: i32, y: i32) {
+        self.draw_rect(x, y, 16, 16, [185, 225, 245, 255]);
+        self.draw_rect(x + 3, y + 3, 5, 1, [240, 252, 255, 255]);
+        self.draw_rect(x + 3, y + 4, 1, 3, [240, 252, 255, 255]);
+        self.draw_rect(x + 9, y + 11, 4, 1, [140, 200, 235, 255]);
+    }
+
+    fn draw_wind(&mut self, x: i32, y: i32) {
+        self.draw_rect(x, y, 16, 16, [255, 218, 145, 255]);
+        let white = [255, 248, 225, 255];
+        self.draw_rect(x + 2, y + 4, 9, 1, white);
+        self.draw_rect(x + 9, y + 3, 1, 1, white);
+        self.draw_rect(x + 5, y + 11, 9, 1, white);
+        self.draw_rect(x + 12, y + 10, 1, 1, white);
+    }
+
+    fn draw_tree(&mut self, x: i32, y: i32) {
+        self.draw_rect(x + 2, y + 13, 12, 3, [130, 170, 100, 255]);
+        self.draw_rect(x + 6, y + 9, 4, 6, [120, 75, 40, 255]);
+        self.draw_rect(x + 1, y + 3, 14, 8, [35, 120, 60, 255]);
+        self.draw_rect(x + 3, y + 1, 10, 12, [45, 150, 72, 255]);
+        self.draw_rect(x + 4, y + 2, 3, 2, [110, 195, 95, 255]);
+        for (ax, ay) in [(3, 6), (10, 4), (8, 9)] {
+            self.draw_rect(x + ax, y + ay, 3, 3, [220, 45, 50, 255]);
+            self.draw_rect(x + ax, y + ay, 1, 1, [255, 190, 170, 255]);
+        }
+    }
+
+    fn draw_flowers(&mut self, x: i32, y: i32, seed: usize) {
+        let colors = [
+            [255, 135, 175, 255],
+            [255, 255, 245, 255],
+            [170, 135, 245, 255],
+        ];
+        let color = colors[seed % colors.len()];
+        for (fx, fy) in [(2, 2), (9, 6), (3, 10)] {
+            self.draw_rect(x + fx + 1, y + fy, 2, 4, color);
+            self.draw_rect(x + fx, y + fy + 1, 4, 2, color);
+            self.draw_rect(x + fx + 1, y + fy + 1, 2, 2, [255, 205, 50, 255]);
+        }
+    }    
 
     fn draw_line(&mut self, x0: i32, y0: i32, x1: i32, y1: i32, color: [u8; 4]) {
         let dx = (x1 - x0).abs();
@@ -265,93 +327,24 @@ impl GameEngine {
     }
 
     fn render(&mut self) {
-        // 1. Menggambar dasar map
-        for ty in 0..10 {
-            for tx in 0..15 {
-                let c = match MAP[ty][tx] {
-                    1 => [115, 145, 100, 255], // Dasar pagar
-                    2 => [185, 225, 245, 255], // Kolam es
-                    3 => [255, 210, 130, 255], // Wind Zone
-                    _ => [190, 225, 160, 255], // Rumput
-                };
-
-                self.draw_rect(tx as i32 * 16, ty as i32 * 16, 16, 16, c);
-            }
-        }
-
-
-        // 2. Dekorasi pagar kayu Apple Maze
-        for ty in 0..10 {
-            for tx in 0..15 {
-                if MAP[ty][tx] == 1 {
-                    let x = tx as i32 * 16;
-                    let y = ty as i32 * 16;
-
-                    // Bayangan pagar
-                    self.draw_rect(x + 1, y + 3, 15, 11, [85, 65, 48, 255]);
-
-                    // Dua papan kayu horizontal
-                    self.draw_rect(x, y + 4, 16, 3, [120, 78, 48, 255]);
-                    self.draw_rect(x, y + 10, 16, 3, [120, 78, 48, 255]);
-
-                    // Efek cahaya pada papan
-                    self.draw_rect(x, y + 4, 16, 1, [190, 135, 85, 255]);
-                    self.draw_rect(x, y + 10, 16, 1, [190, 135, 85, 255]);
-
-                    // Tiang pagar
-                    self.draw_rect(x + 2, y + 1, 4, 14, [105, 65, 42, 255]);
-                    self.draw_rect(x + 10, y + 1, 4, 14, [105, 65, 42, 255]);
-
-                    // Sisi terang tiang
-                    self.draw_rect(x + 2, y + 1, 1, 13, [210, 155, 100, 255]);
-                    self.draw_rect(x + 10, y + 1, 1, 13, [210, 155, 100, 255]);
-
-                    // Ujung tiang
-                    self.draw_rect(x + 1, y, 6, 2, [150, 100, 65, 255]);
-                    self.draw_rect(x + 9, y, 6, 2, [150, 100, 65, 255]);
+        for ty in 0..14 {
+            for tx in 0..20 {
+                let (x, y) = (tx as i32 * 16, ty as i32 * 16);
+                match MAP[ty][tx] {
+                    1 => self.draw_fence(tx, ty),
+                    2 => self.draw_ice(x, y),
+                    3 => self.draw_wind(x, y),
+                    4 => {
+                        self.draw_grass(x, y);
+                        self.draw_tree(x, y);
+                    }
+                    5 => {
+                        self.draw_grass(x, y);
+                        self.draw_flowers(x, y, tx + ty);
+                    }
+                    _ => self.draw_grass(x, y),
                 }
             }
-        }
-
-        // 3. Dekorasi bunga
-        let flowers: [(i32, i32); 5] = [
-            (144, 32),
-            (192, 48),
-            (128, 80),
-            (192, 112),
-            (80, 128),
-        ];
-
-        for (x, y) in flowers {
-            self.draw_rect(x, y + 2, 3, 3, [255, 150, 180, 255]);
-            self.draw_rect(x + 4, y + 2, 3, 3, [255, 150, 180, 255]);
-            self.draw_rect(x + 2, y, 3, 3, [255, 190, 210, 255]);
-            self.draw_rect(x + 2, y + 4, 3, 3, [255, 190, 210, 255]);
-            self.draw_rect(x + 3, y + 3, 3, 3, [255, 220, 90, 255]);
-        }
-
-        // 4. Pohon apel di area rumput
-        let apple_trees: [(i32, i32); 4] = [
-            (16, 48),
-            (192, 16),
-            (16, 128),
-            (192, 128),
-        ];
-
-        for (x, y) in apple_trees {
-            // Batang pohon
-            self.draw_rect(x + 5, y + 7, 6, 9, [130, 85, 55, 255]);
-
-            // Daun pohon
-            self.draw_rect(x + 1, y + 2, 14, 8, [75, 150, 85, 255]);
-            self.draw_rect(x + 3, y, 10, 12, [95, 175, 95, 255]);
-
-            // Buah apel
-            self.draw_rect(x + 3, y + 4, 3, 3, [225, 55, 65, 255]);
-            self.draw_rect(x + 10, y + 6, 3, 3, [225, 55, 65, 255]);
-
-            // Kilau apel
-            self.draw_rect(x + 4, y + 4, 1, 1, [255, 220, 150, 255]);
         }
 
         let (tx, ty) = (self.trainer_pos.x as i32, self.trainer_pos.y as i32);
