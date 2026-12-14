@@ -247,6 +247,11 @@
     // Sprite karakter Applejack
     const applejack = new Image();
     applejack.src = './assets/applejack.png';
+
+    // Sprite NPC Queen Chrysalis
+    const chrysalis = new Image();
+    chrysalis.src = './assets/queenchrysalis.png';
+
     applejack.onload = () => {
         console.log(
             "Ukuran sprite:",
@@ -254,6 +259,15 @@
             applejack.naturalHeight
         );
     };
+
+    chrysalis.onload = () => {
+        console.log(
+            "Ukuran sprite Chrysalis:",
+            chrysalis.naturalWidth,
+            chrysalis.naturalHeight
+        );
+    };
+
 
     let engine = null;
     let animId = null;
@@ -443,6 +457,53 @@
                     dw, dh
                 );
             }
+
+            // Sprite NPC Queen Chrysalis
+            if (chrysalis.complete && chrysalis.naturalWidth > 0) {
+                const frameWidth = chrysalis.naturalWidth / 4;
+                const frameHeight = chrysalis.naturalHeight / 4;
+
+                // Ambil posisi asli NPC
+                const trainerX = engine.get_trainer_x();
+                const trainerY = engine.get_trainer_y();
+
+                // Ambil arah hadap NPC
+                const dirX = engine.get_trainer_dir_x();
+                const dirY = engine.get_trainer_dir_y();
+
+                // Baris: 0 depan, 1 kiri, 2 kanan, 3 belakang
+                let direction = 0;
+
+                if (Math.abs(dirX) > Math.abs(dirY)) {
+                    direction = dirX < 0 ? 1 : 2;
+                } else if (dirY < 0) {
+                    direction = 3;
+                } else if (dirY > 0) {
+                    direction = 0;
+                }
+
+                const frame = Math.floor(Date.now() / 180) % 4;
+
+                const targetHeight = 27;
+                const ratio = targetHeight / frameHeight;
+                const dw = frameWidth * ratio;
+                const dh = targetHeight;
+
+                ctx.imageSmoothingEnabled = false;
+
+                ctx.drawImage(
+                    chrysalis,
+                    frame * frameWidth,
+                    direction * frameHeight,
+                    frameWidth,
+                    frameHeight,
+                    trainerX + 8 - dw / 2,
+                    trainerY + 16 - dh,
+                    dw,
+                    dh
+                );
+            }
+
             const posText = `(${engine.get_pos_x().toFixed(1)}, ${engine.get_pos_y().toFixed(1)})`;
             statusEl.textContent = `ID pengguna: ${userId} | Posisi: ${posText}`;
             hudEl.style.color = engine.is_spotted() ? '#f7768e' : '#a9b1d6';
