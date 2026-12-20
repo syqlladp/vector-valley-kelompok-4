@@ -48,13 +48,16 @@ pub fn is_subspace_under_samples(
         }
     }
 
+    // Tolak semua skalar yang tidak finite.
+    for &k in scalars {
+        if !k.is_finite() {
+            return false;
+        }
+    }
+
     // Syarat 3: tertutup terhadap perkalian skalar.
     for &v in &members {
         for &k in scalars {
-            if !k.is_finite() {
-                return false;
-            }
-
             let result = [
                 k * v[0],
                 k * v[1],
