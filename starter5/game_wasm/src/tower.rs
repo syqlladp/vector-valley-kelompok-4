@@ -71,8 +71,39 @@ pub fn apply_matrix_operator(a: Mat2, m: Mat2, b: Mat2) -> Mat2 {
 /// `det(A - lambda I) = lambda^2 - tr(A) lambda + det(A) = 0`.
 /// Kembalikan `Some((kecil, besar))` terurut menaik. Diskriminan dalam toleransi
 /// EPS dianggap nol. Kembalikan `None` jika nilai eigen kompleks atau masukan tak hingga.
-pub fn eigenvalues_2x2(_a: Mat2) -> Option<(f64, f64)> {
-    todo!("Hitung trace dan determinan, lalu selesaikan persamaan kuadratnya.")
+pub fn eigenvalues_2x2(a: Mat2) -> Option<(f64, f64)> {
+    //todo!("Hitung trace dan determinan, lalu selesaikan persamaan kuadratnya.")
+    if !a.iter().flatten().all(|x| x.is_finite()) {
+        return None;
+    }
+
+    let trace = a[0][0] + a[1][1];
+    let det = a[0][0] * a[1][1] - a[0][1] * a[1][0];
+
+    let discriminant = trace * trace - 4.0 * det;
+
+    if !trace.is_finite() || !det.is_finite() || !discriminant.is_finite() {
+        return None;
+    }
+
+    if discriminant < -EPS {
+        return None;
+    }
+
+    let sqrt_d = if discriminant.abs() <= EPS {
+        0.0
+    } else {
+        discriminant.sqrt()
+    };
+
+    let lambda1 = (trace - sqrt_d) / 2.0;
+    let lambda2 = (trace + sqrt_d) / 2.0;
+
+    if !lambda1.is_finite() || !lambda2.is_finite() {
+        return None;
+    }
+
+    Some((lambda1, lambda2))
 }
 
 /// MINGGU 14: Satu vektor basis ruang eigen untuk `lambda`, yaitu penyelesaian
@@ -80,8 +111,47 @@ pub fn eigenvalues_2x2(_a: Mat2) -> Option<(f64, f64)> {
 ///
 /// Kembalikan `None` jika `lambda` bukan nilai eigen dari A.
 /// Kelipatan skalar tak nol dari vektor eigen juga merupakan jawaban yang benar.
-pub fn eigenspace_basis_2x2(_a: Mat2, _lambda: f64) -> Option<[f64; 2]> {
-    todo!("Bentuk A - lambda I, lalu cari satu penyelesaian tak nol.")
+pub fn eigenspace_basis_2x2(a: Mat2, lambda: f64) -> Option<[f64; 2]> {
+    //todo!("Bentuk A - lambda I, lalu cari satu penyelesaian tak nol.")
+    if !a.iter().flatten().all(|x| x.is_finite()) || !lambda.is_finite() {
+        return None;
+    }
+
+    let m = [
+        [a[0][0] - lambda, a[0][1]],
+        [a[1][0], a[1][1] - lambda],
+    ];
+
+    if m.iter().flatten().all(|x| x.abs() <= EPS) {
+    return Some([1.0, 0.0]);
+    }
+
+    let v = if m[0][0].abs() + m[0][1].abs()
+        >= m[1][0].abs() + m[1][1].abs()
+    {
+        [-m[0][1], m[0][0]]
+    } else {
+        [-m[1][1], m[1][0]]
+    };
+
+    let norm = v[0].hypot(v[1]);
+
+    if !norm.is_finite() || norm <= EPS {
+        return None;
+    }
+
+    let v = [v[0] / norm, v[1] / norm];
+
+    let residual = [
+        m[0][0] * v[0] + m[0][1] * v[1],
+        m[1][0] * v[0] + m[1][1] * v[1],
+    ];
+
+    if residual[0].hypot(residual[1]) > EPS * 10.0 {
+        return None;
+    }
+
+    Some(v)
 }
 
 /// MINGGU 14: Periksa apakah `v` bukan nol adalah vektor eigen untuk `lambda`.
@@ -90,8 +160,39 @@ pub fn eigenspace_basis_2x2(_a: Mat2, _lambda: f64) -> Option<[f64; 2]> {
 /// Di atas ambang norma tersebut, toleransi residu bersifat relatif terhadap
 /// skala vektor. Kembalikan `false` jika ada masukan yang tidak berhingga
 /// atau jika `tol < 0`.
-pub fn verify_eigenvector(_a: Mat2, _lambda: f64, _v: [f64; 2], _tol: f64) -> bool {
-    todo!("Periksa ||A v - lambda v|| relatif terhadap ||v||.")
+pub fn verify_eigenvector(a: Mat2, lambda: f64, v: [f64; 2], tol: f64) -> bool {
+    //todo!("Periksa ||A v - lambda v|| relatif terhadap ||v||.")
+    if !a.iter().flatten().all(|x| x.is_finite())
+        || !lambda.is_finite()
+        || !v.iter().all(|x| x.is_finite())
+        || !tol.is_finite()
+        || tol < 0.0
+    {
+        return false;
+    }
+
+    let scale = v[0].abs().max(v[1].abs());
+
+    if scale <= EPS {
+        return false;
+    }
+
+    let normalized = [v[0] / scale, v[1] / scale];
+    let norm_v = normalized[0].hypot(normalized[1]);
+
+    let av = [
+        a[0][0] * normalized[0] + a[0][1] * normalized[1],
+        a[1][0] * normalized[0] + a[1][1] * normalized[1],
+    ];
+
+    let residual = [
+        av[0] - lambda * normalized[0],
+        av[1] - lambda * normalized[1],
+    ];
+
+    let norm_residual = residual[0].hypot(residual[1]);
+
+    norm_residual <= tol * norm_v
 }
 
 #[cfg(test)]
