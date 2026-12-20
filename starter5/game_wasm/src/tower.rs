@@ -14,9 +14,9 @@ pub type Vec3 = [f64; 3];
 /// Sampel yang bukan anggota diabaikan. Skalar `NaN` atau ±∞ membuat hasil `false`.
 /// Hasil `true` hanya berlaku untuk sampel yang diperiksa.
 pub fn is_subspace_under_samples(
-    _in_set: impl Fn(Vec3) -> bool,
-    _samples: &[Vec3],
-    _scalars: &[f64],
+    in_set: impl Fn(Vec3) -> bool,
+    samples: &[Vec3],
+    scalars: &[f64],
 ) -> bool {
     // todo!("Periksa vektor nol, kemudian penjumlahan dan perkalian skalar pada setiap sampel anggota.")
     let zero = [0.0, 0.0, 0.0];
