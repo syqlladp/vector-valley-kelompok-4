@@ -18,7 +18,56 @@ pub fn is_subspace_under_samples(
     _samples: &[Vec3],
     _scalars: &[f64],
 ) -> bool {
-    todo!("Periksa vektor nol, kemudian penjumlahan dan perkalian skalar pada setiap sampel anggota.")
+    // todo!("Periksa vektor nol, kemudian penjumlahan dan perkalian skalar pada setiap sampel anggota.")
+    let zero = [0.0, 0.0, 0.0];
+
+    // Syarat 1: vektor nol harus termasuk himpunan.
+    if !in_set(zero) {
+        return false;
+    }
+
+    // Ambil sampel yang termasuk dalam himpunan.
+    let members: Vec<Vec3> = samples
+        .iter()
+        .copied()
+        .filter(|v| in_set(*v))
+        .collect();
+
+    // Syarat 2: tertutup terhadap penjumlahan.
+    for &u in &members {
+        for &v in &members {
+            let sum = [
+                u[0] + v[0],
+                u[1] + v[1],
+                u[2] + v[2],
+            ];
+
+            if !in_set(sum) {
+                return false;
+            }
+        }
+    }
+
+    // Syarat 3: tertutup terhadap perkalian skalar.
+    for &v in &members {
+        for &k in scalars {
+            if !k.is_finite() {
+                return false;
+            }
+
+            let result = [
+                k * v[0],
+                k * v[1],
+                k * v[2],
+            ];
+
+            if !in_set(result) {
+                return false;
+            }
+        }
+    }
+
+    true
 }
 
 /// PROGRAM 10 (Minggu 12): Ortogonalisasi dan normalisasi Gram-Schmidt di R^3.
