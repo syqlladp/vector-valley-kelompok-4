@@ -80,7 +80,7 @@ pub fn is_subspace_under_samples(
 /// Tanda tiap vektor basis bebas.
 /// Kembalikan `None` jika ada residual yang normanya <= EPS atau ada masukan
 /// yang tidak berhingga.
-pub fn gram_schmidt_3d(_v1: Vec3, _v2: Vec3, _v3: Vec3) -> Option<[Vec3; 3]> {
+pub fn gram_schmidt_3d(v1: Vec3, v2: Vec3, v3: Vec3) -> Option<[Vec3; 3]> {
     // todo!("Kurangi proyeksi pada basis yang sudah ortonormal, lalu normalisasi tiap vektor.")
     // Fungsi untuk menghitung dot product.
     fn dot(a: Vec3, b: Vec3) -> f64 {
