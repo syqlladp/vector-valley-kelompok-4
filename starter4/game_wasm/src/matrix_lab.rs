@@ -216,14 +216,178 @@ impl Matrix {
     }
 }
 
-pub fn solve_spl_non_homogen(_a: &Matrix, _b: &[f64]) -> NonHomogenSolution {
-    todo!("Bedakan solusi unik, tak hingga, dan sistem tidak konsisten.")
+pub fn solve_spl_non_homogen(a: &Matrix, b: &[f64]) -> NonHomogenSolution {
+    //todo!("Bedakan solusi unik, tak hingga, dan sistem tidak konsisten.")
+    let rows = a.rows;
+    let cols = a.cols;
+
+    if b.len() != rows {
+        return NonHomogenSolution::Inconsistent;
+    }
+
+    // Membuat matriks augmented [A | b]
+    let mut m: Vec<Vec<f64>> = vec![vec![0.0; cols + 1]; rows];
+
+    for i in 0..rows {
+        for j in 0..cols {
+            m[i][j] = a.get(i, j);
+        }
+        m[i][cols] = b[i];
+    }
+
+    let mut pivot_row = 0;
+    let mut pivot_cols = Vec::new();
+
+    // Eliminasi Gauss
+    for col in 0..cols {
+        if pivot_row >= rows {
+            break;
+        }
+
+        let mut pivot = pivot_row;
+
+        for row in pivot_row..rows {
+            if m[row][col].abs() > m[pivot][col].abs() {
+                pivot = row;
+            }
+        }
+
+        if m[pivot][col].abs() <= EPS {
+            continue;
+        }
+
+        m.swap(pivot_row, pivot);
+
+        let nilai_pivot = m[pivot_row][col];
+
+        for row in (pivot_row + 1)..rows {
+            let faktor = m[row][col] / nilai_pivot;
+
+            for j in col..=cols {
+                m[row][j] -= faktor * m[pivot_row][j];
+            }
+        }
+
+        pivot_cols.push(col);
+        pivot_row += 1;
+    }
+
+    // Memeriksa sistem tidak konsisten
+    for row in 0..rows {
+        let semua_nol = (0..cols).all(|j| m[row][j].abs() <= EPS);
+
+        if semua_nol && m[row][cols].abs() > EPS {
+            return NonHomogenSolution::Inconsistent;
+        }
+    }
+
+    // Memeriksa variabel bebas
+    if pivot_cols.len() < cols {
+        return NonHomogenSolution::Infinite;
+    }
+
+    // Substitusi mundur untuk mendapatkan solusi
+    let mut x = vec![0.0; cols];
+
+    for i in (0..pivot_cols.len()).rev() {
+        let col = pivot_cols[i];
+        let mut hasil = m[i][cols];
+
+        for j in (col + 1)..cols {
+            hasil -= m[i][j] * x[j];
+        }
+
+        x[col] = hasil / m[i][col];
+    }
+
+    NonHomogenSolution::Unique(x)
 }
-pub fn solve_spl_homogen(_a: &Matrix) -> HomogenSolution {
-    todo!("Jika ada variabel bebas, kembalikan satu vektor kernel bukan nol.")
+
+pub fn solve_spl_homogen(a: &Matrix) -> HomogenSolution {
+    //todo!("Jika ada variabel bebas, kembalikan satu vektor kernel bukan nol.")
+    let rows = a.rows;
+    let cols = a.cols;
+
+    let mut m: Vec<Vec<f64>> = vec![vec![0.0; cols]; rows];
+
+    for i in 0..rows {
+        for j in 0..cols {
+            m[i][j] = a.get(i, j);
+        }
+    }
+
+    let mut pivot_row = 0;
+    let mut pivot_cols = Vec::new();
+
+    // Eliminasi Gauss
+    for col in 0..cols {
+        if pivot_row >= rows {
+            break;
+        }
+
+        let mut pivot = pivot_row;
+
+        for row in pivot_row..rows {
+            if m[row][col].abs() > m[pivot][col].abs() {
+                pivot = row;
+            }
+        }
+
+        if m[pivot][col].abs() <= EPS {
+            continue;
+        }
+
+        m.swap(pivot_row, pivot);
+
+        let nilai_pivot = m[pivot_row][col];
+
+        for row in (pivot_row + 1)..rows {
+            let faktor = m[row][col] / nilai_pivot;
+
+            for j in col..cols {
+                m[row][j] -= faktor * m[pivot_row][j];
+            }
+        }
+
+        pivot_cols.push(col);
+        pivot_row += 1;
+    }
+
+    // Jika tidak ada variabel bebas
+    if pivot_cols.len() == cols {
+        return HomogenSolution::TrivialOnly;
+    }
+
+    // Memilih satu variabel bebas
+    let mut x = vec![0.0; cols];
+    let free_col = (0..cols)
+        .find(|col| !pivot_cols.contains(col))
+        .unwrap();
+
+    x[free_col] = 1.0;
+
+    // Substitusi mundur
+    for i in (0..pivot_cols.len()).rev() {
+        let col = pivot_cols[i];
+        let mut hasil = 0.0;
+
+        for j in (col + 1)..cols {
+            hasil += m[i][j] * x[j];
+        }
+
+        x[col] = -hasil / m[i][col];
+    }
+
+    HomogenSolution::NonTrivial(x)
 }
-pub fn cross_product_3d(_a: [f64; 3], _b: [f64; 3]) -> [f64; 3] {
-    todo!("Hitung hasil kali silang dengan kaidah tangan kanan.")
+
+pub fn cross_product_3d(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
+    //todo!("Hitung hasil kali silang dengan kaidah tangan kanan.")
+    [
+        a[1] * b[2] - a[2] * b[1],
+        a[2] * b[0] - a[0] * b[2],
+        a[0] * b[1] - a[1] * b[0],
+    ]
 }
 
 #[cfg(test)]
