@@ -81,7 +81,64 @@ pub fn is_subspace_under_samples(
 /// Kembalikan `None` jika ada residual yang normanya <= EPS atau ada masukan
 /// yang tidak berhingga.
 pub fn gram_schmidt_3d(_v1: Vec3, _v2: Vec3, _v3: Vec3) -> Option<[Vec3; 3]> {
-    todo!("Kurangi proyeksi pada basis yang sudah ortonormal, lalu normalisasi tiap vektor.")
+    // todo!("Kurangi proyeksi pada basis yang sudah ortonormal, lalu normalisasi tiap vektor.")
+    // Fungsi untuk menghitung dot product.
+    fn dot(a: Vec3, b: Vec3) -> f64 {
+        a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+    }
+
+    // Fungsi untuk mengurangi dua vektor.
+    fn subtract(a: Vec3, b: Vec3) -> Vec3 {
+        [
+            a[0] - b[0],
+            a[1] - b[1],
+            a[2] - b[2],
+        ]
+    }
+
+    // Fungsi untuk mengalikan vektor dengan skalar.
+    fn scale(v: Vec3, k: f64) -> Vec3 {
+        [v[0] * k, v[1] * k, v[2] * k]
+    }
+
+    // Fungsi untuk normalisasi vektor.
+    fn normalize(v: Vec3) -> Option<Vec3> {
+        let norm = dot(v, v).sqrt();
+
+        if !norm.is_finite() || norm <= EPS {
+            return None;
+        }
+
+        Some(scale(v, 1.0 / norm))
+    }
+
+    // Periksa apakah input memiliki nilai finite.
+    for v in [v1, v2, v3] {
+        if !v.iter().all(|x| x.is_finite()) {
+            return None;
+        }
+    }
+
+    // Basis pertama.
+    let e1 = normalize(v1)?;
+
+    // Basis kedua: kurangi proyeksi terhadap e1.
+    let projection2 = scale(e1, dot(v2, e1));
+    let u2 = subtract(v2, projection2);
+    let e2 = normalize(u2)?;
+
+    // Basis ketiga: kurangi proyeksi terhadap e1 dan e2.
+    let projection31 = scale(e1, dot(v3, e1));
+    let projection32 = scale(e2, dot(v3, e2));
+
+    let u3 = subtract(
+        subtract(v3, projection31),
+        projection32,
+    );
+
+    let e3 = normalize(u3)?;
+
+    Some([e1, e2, e3])
 }
 
 /// PROGRAM 11 (Minggu 13): Transformasi linear pada vektor, T(v) = A v.
